@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Subagent Model Manager",
+    "description": "Follow the main agent or pin a model and reasoning effort for local subagents."
+  }
+}

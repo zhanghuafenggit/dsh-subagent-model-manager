@@ -1,0 +1,3 @@
+- insert:
+    - id: subagent-model-manager
+      name: dsh-subagent-model-manager
