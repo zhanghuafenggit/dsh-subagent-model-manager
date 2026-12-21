@@ -1,12 +1,22 @@
 # 子智能体模型管理 · DSH Subagent Model Manager
 
-让本地子智能体在重复派工时跟随主会话，或固定使用指定服务商的模型。已在 DeepSeek Harness 0.3.0-rc.4 的隔离配置中验证设置页。
+[English guide](#english-guide)
+
+让本地子智能体在重复派工时跟随主会话，或固定使用指定服务商的模型。也可以让审查任务单独用一个模型，其余任务继续跟随主会话。
+
+适用于 DeepSeek Harness（DSH），安装包声明的版本范围为 `>=0.3.0-rc.3 <0.4.0-0`。设置页曾在 0.3.0-rc.4 的隔离配置中验证。
+
+![按子会话和任务关键词选择模型及推理强度，图中为示例数据](https://raw.githubusercontent.com/zhanghuafenggit/dsh-subagent-model-manager/main/docs/rules.png)
 
 ## 安装与首次设置
 
-下载仓库源码并解压，进入目录运行 `npm ci --ignore-scripts` 安装开发依赖。也可在 DSH 安装入口使用 `https://github.com/zhanghuafenggit/dsh-subagent-model-manager`。
+等当前任务结束，打开 DSH 的「插件」安装入口，在「包名或地址」粘贴以下 v1.1.1 安装包直链并确认安装。
 
-等当前任务结束，打开 DSH 的「插件」安装入口，在「包名或地址」填写包含 package.json 的本地插件目录，确认安装。也可使用公开发布后的 tgz 下载直链。保持本地目录可用。
+```text
+https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.1/dsh-subagent-model-manager-1.1.1.tgz
+```
+
+也可从源码安装。下载并解压仓库，在包含 `package.json` 的目录执行 `npm ci --ignore-scripts`，将该目录的绝对路径填入安装入口。安装后请保留该目录。
 
 进入「插件 → 内置插件配置 → 子智能体模型管理」，也可以打开「已安装插件」下同名插件的配置区。选择「固定模型」后，从「服务商与模型」选择渠道和模型，再选「推理强度」并保存。档位按模型目录提供，目录变化时可点「刷新目录」。界面跟随 DSH 主题。首次安装保留 DSH 原有设置。插件不会主动创建子任务，也不会开启团队协作。
 
@@ -25,7 +35,7 @@
 
 1. **单个子智能体**。从下拉列表选择已加载的本地子任务，或输入子会话 ID。列表也包含已加载会话目录里的可继续任务。多个同名任务按 ID 区分，子任务重新创建后 ID 会变。列表为空时可在派发后点「刷新列表」。
 2. **任务类型**。输入关键词，例如「审查，review」或「测试,test」。用中英文逗号分隔，忽略大小写。只对创建时的短描述、子智能体名称末段和预设名做子串匹配，不会读取消息正文进行分类。复用旧子任务时，新的消息不会改变最初的任务描述。
-3. 分别选择服务商、模型、推理强度，设置不可用处理方式，点击「保存」。最多 50 条。先匹配精确子会话 ID，再从上到下用第一条命中的任务规则，其余按页面顶部的策略处理。删除覆盖后，持续跟随或全局固定会重新接管。仅创建时继承的旧会话保留上次选择。
+3. 为每条规则选择服务商、模型和推理强度。所有固定模型和覆盖规则共用一个不可用处理方式，选好后点击「保存」。最多 50 条规则，每个子会话 ID 只能配置一次。先匹配精确子会话 ID，再从上到下用第一条命中的任务规则，其余按页面顶部的策略处理。删除覆盖后，持续跟随或全局固定会重新接管。仅创建时继承的旧会话保留上次选择。
 
 任务关键词规则适用于当前配置的所有主会话，建议使用明确的关键词。跨渠道切换可能把子会话历史发往另一个服务商并按其价格计费。已发出的请求不会被重发。成员列表接口仅向通过 DSH 鉴权的客户端返回子会话 ID、名称或短描述、主会话 ID 和状态，不返回任务正文。
 
@@ -40,14 +50,61 @@
 
 ## 隐私和开发
 
-插件复用 DSH 已配置的服务商，无需填写密钥。状态接口要求 DSH 身份验证，只返回最近事件的模型标识、原因、处理方式和时间等信息。插件日志不记录对话、凭据或原始模型错误。
+插件复用 DSH 已配置的服务商，无需在插件里填写密钥。成员和状态接口均要求 DSH 身份验证。共用 DSH 服务时，其他已登录的客户端也可能看到任务短描述和最近的异常。请避免在任务名称或短描述中填写敏感信息。插件的路由事件日志包含模型标识、处理方式和简要原因，不附带对话、凭据或原始服务商错误。
 
-使用 Node.js 24，在源码目录执行 `npm ci --ignore-scripts`、`npm test` 和 `npm run release`。市场提交步骤见源码中的 PUBLISH.md。
+使用 Node.js 24，在源码目录执行 `npm ci --ignore-scripts`、`npm test` 和 `npm run release`。市场提交步骤见 [PUBLISH.md](https://github.com/zhanghuafenggit/dsh-subagent-model-manager/blob/main/PUBLISH.md)。
 
 ## 故障恢复
 
 启用任务规则时，如果无法确认子任务身份，插件会暂停该请求。信息恢复后再继续。若固定模型和回退模型都失败，已知异常期间不会继续回退到同一失败模型。规则损坏时点击重置规则，核对全局策略和渠道后再保存。保存前可放弃修改。
 
-## 许可
+## English guide
+
+Choose how local DeepSeek Harness (DSH) subagents select a provider, model and reasoning effort. For example, you can pin review tasks to one model while other subagents follow the main session. The plugin does not create tasks, enable teams or change the main model.
+
+### Install and configure
+
+The package declares DSH `>=0.3.0-rc.3 <0.4.0-0`. The settings page was checked in an isolated 0.3.0-rc.4 configuration.
+
+1. Wait for active tasks to finish. Open the plugin installer in DSH and paste the [v1.1.1 package URL](https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.1/dsh-subagent-model-manager-1.1.1.tgz) into the package name or address field. Confirm installation.
+2. Open **Subagent Model Manager** in the installed plugin details or built-in plugin settings. The initial policy preserves existing DSH settings.
+3. Choose a policy and a reasoning effort. For **Fixed model**, select a provider and model from the DSH catalog. Check the provider when two entries share a model name. Choose how to handle unavailable models and click **Save**.
+
+| Model policy | Effect |
+| --- | --- |
+| DSH settings | DSH and the delegation tool choose the model. Saved overrides are paused. |
+| Follow the main agent | Subsequent calls follow the owning main session, including when you reuse a subagent. |
+| Inherit at creation | New subagents inherit their immediate parent's selection once. You can change it later. |
+| Fixed model | Use the selected provider and model independently of the main session. |
+
+Reasoning effort can follow the source agent, use the model default or use a listed level. Refresh the catalog if the available levels change. Changes leave in-flight requests alone. Dormant sessions are not rewritten in bulk. Switching back to **DSH settings** or uninstalling leaves saved model selections in place.
+
+### Model overrides
+
+Choose an active policy and open **Model overrides**. Set a provider, model and reasoning effort per rule, then save. Up to 50 rules apply across the current DSH configuration.
+
+1. **Exact subagent session ID** wins. Pick a loaded or resumable local subagent or enter its ID. Refresh the list after delegation. Each ID can appear once. Recreating a task gives it a new ID.
+2. **First matching task rule** wins next. Enter comma-separated keywords such as `review,audit`. Any case-insensitive substring match in the initial short description, final name segment or preset name counts. Follow-up messages do not reclassify a task.
+3. **Model policy** applies to all remaining tasks. Removing an override under **Inherit at creation** leaves an existing subagent's last selection in place.
+
+### Failures and recovery
+
+Fixed models and overrides share one failure policy. **Stop the subagent** blocks the affected request by default. **Follow the main model automatically** uses the owning main session's model and effort when the target is known to be unavailable. If the main selection is unknown or also known to be unavailable, the request stops. If DSH already selected a different model for this step, resume the task when prompted.
+
+Checks use catalog and call configuration metadata, wait up to five seconds and send no test prompt. Successes are cached for 30 seconds and failures for 60 seconds. Authentication, quota, rate limits or network issues may surface only during a real call. The plugin never automatically resends a failed request. Recognized errors inform later routing decisions.
+
+If task metadata cannot be verified for keyword matching, resume once it becomes available. For corrupt rules, use **Reset all rules**, review the policy and save. **Discard** preserves the original rules before saving.
+
+### Privacy and costs
+
+Switching providers, including automatic fallback, may send subagent history to a different provider and incur different charges. The plugin uses providers configured in DSH and needs no separate API key. Keyword matching excludes message bodies.
+
+Authenticated clients on the same DSH service can access member metadata (session IDs, names or short labels, main session IDs and status) and the latest issue or fallback from the past five minutes. Keep sensitive information out of labels. Routing event logs include model identifiers, actions and brief reasons, without prompts, credentials or raw provider errors.
+
+### Development
+
+With Node.js 24, run `npm ci --ignore-scripts` in the source directory. For a local install, enter the absolute path of that directory in DSH and keep it available. Run `npm test` for tests and `npm run release` to generate release files locally. See [PUBLISH.md](https://github.com/zhanghuafenggit/dsh-subagent-model-manager/blob/main/PUBLISH.md) for submission steps in Chinese.
+
+## 许可 / License
 
 [MIT](LICENSE)

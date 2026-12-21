@@ -38,9 +38,10 @@ const yaml=[
   'url: '+link,
   'name: '+id,
   'category: model',
+  'icon: https://raw.githubusercontent.com/'+id+'/main/docs/icon.png',
   'description:',
-  '  en: Follow the main agent or pin a provider, model and reasoning effort for local DSH subagents.',
-  '  zh: 让本地子智能体跟随主会话，或固定服务商、模型与推理强度。',
+  '  en: Keep reused subagents in sync with the main model or route by member and task keywords, with fallback or stop on failure.',
+  '  zh: 让复用的子智能体持续跟随主模型，或按成员与任务关键词指定模型和推理强度，不可用时可回退或停止。',
   'tarball: '+link+'/releases/download/v'+pkg.version+'/'+actual.filename,
 ].join('\n')+'\n'
 const submission=join(out,id.replace('/','__')+'.yml')
