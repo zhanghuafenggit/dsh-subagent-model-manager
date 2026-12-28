@@ -4,16 +4,18 @@
 
 让本地子智能体在重复派工时跟随主会话，或固定使用指定服务商的模型。也可以让审查任务单独用一个模型，其余任务继续跟随主会话。
 
-适用于 DeepSeek Harness（DSH），安装包声明的版本范围为 `>=0.3.0-rc.3 <0.4.0-0 || 0.4.0-alpha.1`。设置页曾在 0.3.0-rc.4 的隔离配置中验证。
+适用于 DeepSeek Harness（DSH），安装包声明的版本范围为 `>=0.3.0-rc.3 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`。设置页曾在 0.3.0-rc.4 的隔离配置中验证。
+
+DSH 从 0.4.0-alpha.1 起的 0.4 预览版和正式版均在范围内。已用 0.4.0-rc.1 的加载器验证版本判断，后续版本仍需留意宿主接口变化。升级插件后请等任务结束，再完全退出并重启 DSH。
 
 ![按子会话和任务关键词选择模型及推理强度，图中为示例数据](https://raw.githubusercontent.com/zhanghuafenggit/dsh-subagent-model-manager/main/docs/rules.png)
 
 ## 安装与首次设置
 
-等当前任务结束，打开 DSH 的「插件」安装入口，在「包名或地址」粘贴以下 v1.1.2 安装包直链并确认安装。
+等当前任务结束，打开 DSH 的「插件」安装入口，在「包名或地址」粘贴以下 v1.1.3 安装包直链并确认安装。
 
 ```text
-https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.2/dsh-subagent-model-manager-1.1.2.tgz
+https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.3/dsh-subagent-model-manager-1.1.3.tgz
 ```
 
 也可从源码安装。下载并解压仓库，在包含 `package.json` 的目录执行 `npm ci --ignore-scripts`，将该目录的绝对路径填入安装入口。安装后请保留该目录。
@@ -64,9 +66,11 @@ Choose how local DeepSeek Harness (DSH) subagents select a provider, model and r
 
 ### Install and configure
 
-The package declares DSH `>=0.3.0-rc.3 <0.4.0-0 || 0.4.0-alpha.1`. The settings page was checked in an isolated 0.3.0-rc.4 configuration.
+The package declares DSH `>=0.3.0-rc.3 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`. The settings page was checked in an isolated 0.3.0-rc.4 configuration.
 
-1. Wait for active tasks to finish. Open the plugin installer in DSH and paste the [v1.1.2 package URL](https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.2/dsh-subagent-model-manager-1.1.2.tgz) into the package name or address field. Confirm installation.
+The range includes 0.4 prereleases from 0.4.0-alpha.1 and stable 0.4 releases. The version check was verified with the 0.4.0-rc.1 loader. Later releases may change host APIs. After upgrading, wait for active tasks to finish, then quit and restart DSH.
+
+1. Wait for active tasks to finish. Open the plugin installer in DSH and paste the [v1.1.3 package URL](https://github.com/zhanghuafenggit/dsh-subagent-model-manager/releases/download/v1.1.3/dsh-subagent-model-manager-1.1.3.tgz) into the package name or address field. Confirm installation.
 2. Open **Subagent Model Manager** in the installed plugin details or built-in plugin settings. The initial policy preserves existing DSH settings.
 3. Choose a policy and a reasoning effort. For **Fixed model**, select a provider and model from the DSH catalog. Check the provider when two entries share a model name. Choose how to handle unavailable models and click **Save**.
 
